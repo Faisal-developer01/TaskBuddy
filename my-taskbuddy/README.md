@@ -1,5 +1,35 @@
-# Vue 3 + Vite
+# Task-Buddy 🚀
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Task-Buddy is a premium, accessibility-focused task management application built with Vue 3 and Vite.
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## 🔗 Live Demo
+Check out the live application here: **[https://taskbuddypros.netlify.app/](https://taskbuddypros.netlify.app/)**
+
+## ✨ Features
+- **Smart Task Management**: Create, categorize, and prioritize tasks with ease.
+- **Dynamic Collaboration**: Register new users and share tasks instantly with teammate-specific permissions (View/Edit).
+- **Privacy First**: Tasks are private by default—only visible to the owner or authorized collaborators.
+- **Inclusive Design**: Built following WCAG 2.1 AA standards for maximum accessibility.
+- **Modern Aesthetics**: Sleek, high-contrast UI with smooth transitions and responsive layouts.
+
+## 🛠️ Tech Stack
+- **Frontend**: Vue 3 (Composition API)
+- **State Management**: Pinia
+- **Styling**: Tailwind CSS
+- **Build Tool**: Vite
+- **Deployment**: Netlify
+
+## 🚀 Development Setup
+```bash
+# Clone the repository
+git clone https://github.com/Faisalshingiro/TaskBuddyProject.git
+
+# Navigate to the project directory
+cd my-taskbuddy
+
+# Install dependencies
+npm install
+
+# Run development server
+npm run dev
+```
