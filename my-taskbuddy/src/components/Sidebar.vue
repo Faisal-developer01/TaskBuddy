@@ -31,6 +31,22 @@
           {{ item.name }}
         </router-link>
 
+        <!-- Admin specific tools -->
+        <div v-if="store.user?.role === 'admin'" class="mt-8">
+          <span class="text-[10px] font-bold text-gray-400 tracking-widest uppercase mb-4 block px-4">Admin Console</span>
+          <router-link 
+            to="/users"
+            class="flex items-center px-4 py-3 text-sm font-bold rounded-xl transition-all focus-ring"
+            :class="[
+              $route.path === '/users' 
+                ? 'bg-black text-white shadow-lg shadow-black/10' 
+                : 'text-gray-500 hover:bg-gray-50 hover:text-black'
+            ]"
+          >
+            Manage Users
+          </router-link>
+        </div>
+
         <!-- Manager specific tools -->
         <div v-if="store.user?.role === 'manager'" class="mt-8">
           <span class="text-[10px] font-bold text-gray-400 tracking-widest uppercase mb-4 block px-4">Manager Tools</span>

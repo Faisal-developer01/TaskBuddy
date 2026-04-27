@@ -116,8 +116,17 @@ if (store.user && store.user.bio === undefined) {
   store.user.bio = "Dedicated Task-Buddy user. Building productive habits every day!"
 }
 
-const saveProfile = () => {
-  store.save()
-  alert('Profile preferences updated successfully!')
+const saveProfile = async () => {
+  const result = await store.updateProfile({
+    username: store.user.username,
+    bio: store.user.bio,
+    avatar: store.user.avatar
+  })
+  
+  if (result.success) {
+    alert('Profile preferences updated successfully!')
+  } else {
+    alert('Failed to update profile: ' + result.message)
+  }
 }
 </script>

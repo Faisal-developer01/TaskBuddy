@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia'
+import * as api from '../services/api'
 
 export const useTaskStore = defineStore('tasks', {
     state: () => {
-        const saved = localStorage.getItem('taskbuddy_state')
+        const saved = localStorage.getItem('taskbuddy_auth')
         const initialState = {
             user: null, // Currently logged in user
             accounts: [
@@ -15,26 +16,16 @@ export const useTaskStore = defineStore('tasks', {
             editingTask: null,
             activeTaskId: null,
             categories: ['Work', 'Personal', 'Study', 'Urgent'],
-            tasks: [
-                {
-                    id: 1,
-                    title: 'Welcome to Task-Buddy!',
-                    description: 'Explore the dashboard and try creating your own tasks.',
-                    priority: 'MEDIUM',
-                    category: 'Personal',
-                    status: 'To Do',
-                    dueDate: new Date().toISOString().split('T')[0],
-                    isOverdue: false,
-                    sharedWith: [], // Array of { userId, permission: 'view' | 'edit' }
-                    ownerId: 0
-                }
-            ]
+            tasks: [],
+            users: [], // List of all users for admin
+            isLoading: false,
+            error: null
         }
 
         if (saved) {
             try {
                 const parsed = JSON.parse(saved)
-                return { ...initialState, ...parsed }
+                return { ...initialState, user: parsed.user }
             } catch (e) {
                 return initialState
             }
@@ -43,115 +34,174 @@ export const useTaskStore = defineStore('tasks', {
     },
     getters: {
         visibleTasks: (state) => {
-            if (!state.user) return []
+            if (!state.user) return state.tasks
             return state.tasks.filter(t =>
-                t.ownerId === state.user.id ||
-                t.sharedWith.some(s => s.userId === state.user.id)
+                !t.ownerId || 
+                String(t.ownerId) === String(state.user.id) ||
+                (t.sharedWith && t.sharedWith.some(s => String(s.userId) === String(state.user.id)))
             )
         },
         todayTasksCount: (state) => {
             const today = new Date().toISOString().split('T')[0]
-            const visible = state.tasks.filter(t =>
-                t.ownerId === state.user?.id ||
-                t.sharedWith.some(s => s.userId === state.user?.id)
-            )
-            return visible.filter(t => t.dueDate === today).length
+            return state.tasks.filter(t => t.dueDate === today).length
         },
         upcomingTasksCount: (state) => {
-            const visible = state.tasks.filter(t =>
-                t.ownerId === state.user?.id ||
-                t.sharedWith.some(s => s.userId === state.user?.id)
-            )
-            return visible.filter(t => !t.isOverdue && t.status !== 'Completed').length
+            return state.tasks.filter(t => !t.isOverdue && t.status !== 'Completed').length
         },
         overdueTasksCount: (state) => {
-            const visible = state.tasks.filter(t =>
-                t.ownerId === state.user?.id ||
-                t.sharedWith.some(s => s.userId === state.user?.id)
-            )
-            return visible.filter(t => t.isOverdue).length
+            return state.tasks.filter(t => t.isOverdue).length
         },
         completionPercentage: (state) => {
-            const visible = state.tasks.filter(t =>
-                t.ownerId === state.user?.id ||
-                t.sharedWith.some(s => s.userId === state.user?.id)
-            )
-            if (visible.length === 0) return 0
-            const completed = visible.filter(t => t.status === 'Completed').length
-            return Math.round((completed / visible.length) * 100)
+            if (state.tasks.length === 0) return 0
+            const completed = state.tasks.filter(t => t.status === 'Completed').length
+            return Math.round((completed / state.tasks.length) * 100)
         }
     },
     actions: {
-        save() {
-            localStorage.setItem('taskbuddy_state', JSON.stringify(this.$state))
+        saveAuth() {
+            localStorage.setItem('taskbuddy_auth', JSON.stringify({ user: this.user }))
+        },
+        async fetchTasks() {
+            if (!this.user) return
+            this.isLoading = true
+            try {
+                const res = await api.getTasks(this.user.id)
+                this.tasks = res.data.map(t => ({
+                    ...t,
+                    status: t.status === 'Todo' ? 'To Do' : (t.status === 'Done' ? 'Completed' : t.status),
+                    isOverdue: t.dueDate && new Date(t.dueDate) < new Date() && t.status !== 'Completed'
+                }))
+            } catch (err) {
+                console.error("Error fetching tasks:", err)
+                this.error = "Failed to fetch tasks"
+            } finally {
+                this.isLoading = false
+            }
         },
         // Authentication & Role-Based Access
-        register(userData) {
-            const existing = this.accounts.find(a => a.email === userData.email)
-            if (existing) return { success: false, message: 'Email already exists' }
-
-            const newAccount = {
-                id: Date.now(),
-                avatar: userData.username.charAt(0).toUpperCase(),
-                role: userData.role || 'member', // Default to member
-                bio: '',
-                ...userData
+        async register(userData) {
+            try {
+                const res = await api.register(userData)
+                return { success: true, data: res.data }
+            } catch (err) {
+                return { success: false, message: err.response?.data?.message || 'Registration failed' }
             }
-            this.accounts.push(newAccount)
-            this.save()
-            return { success: true }
         },
-        login(email, password) {
-            const account = this.accounts.find(a => a.email === email && a.password === password)
-            if (account) {
-                this.user = account
-                this.save()
+        async login(email, password) {
+            try {
+                const res = await api.login({ email, password })
+                this.user = res.data
+                this.saveAuth()
+                await this.fetchTasks()
                 return { success: true }
+            } catch (err) {
+                return { success: false, message: 'Invalid email or password' }
             }
-            return { success: false, message: 'Invalid email or password' }
         },
         logout() {
             this.user = null
-            this.save()
+            this.saveAuth()
         },
         // CRUD Operations
-        addTask(task) {
-            const newTask = {
-                id: Date.now(),
-                isOverdue: new Date(task.dueDate) < new Date() && task.status !== 'Completed',
-                status: 'To Do',
-                sharedWith: [],
-                ownerId: this.user?.id || 0,
-                ...task
-            }
-            this.tasks.push(newTask)
-            this.isModalOpen = false
-            this.save()
-        },
-        updateTask(updatedTask) {
-            const index = this.tasks.findIndex(t => t.id === updatedTask.id)
-            if (index !== -1) {
-                this.tasks[index] = {
-                    ...this.tasks[index],
-                    ...updatedTask,
-                    isOverdue: new Date(updatedTask.dueDate) < new Date() && updatedTask.status !== 'Completed'
+        async addTask(task) {
+            try {
+                const newTask = {
+                    ...task,
+                    ownerId: this.user?.id || 0,
+                    status: 'To Do'
                 }
+                const res = await api.createTask(newTask)
+                this.tasks.push(res.data)
+                this.isModalOpen = false
+            } catch (err) {
+                console.error("Error adding task:", err)
+                this.error = "Failed to add task"
             }
-            this.editingTask = null
-            this.isModalOpen = false
-            this.save()
         },
-        deleteTask(taskId) {
-            this.tasks = this.tasks.filter(t => t.id !== taskId)
-            this.save()
-        },
-        updateTaskStatus(taskId, status) {
-            const task = this.tasks.find(t => t.id === taskId)
-            if (task) {
-                task.status = status
-                task.isOverdue = new Date(task.dueDate) < new Date() && status !== 'Completed'
+        async updateTask(updatedTask) {
+            try {
+                const res = await api.updateTask(updatedTask.id, updatedTask)
+                const index = this.tasks.findIndex(t => t.id === updatedTask.id)
+                if (index !== -1) {
+                    const task = {
+                        ...res.data,
+                        status: res.data.status === 'Todo' ? 'To Do' : (res.data.status === 'Done' ? 'Completed' : res.data.status),
+                        isOverdue: res.data.dueDate && new Date(res.data.dueDate) < new Date() && res.data.status !== 'Completed'
+                    }
+                    this.tasks.splice(index, 1, task)
+                }
+                this.editingTask = null
+                this.isModalOpen = false
+            } catch (err) {
+                console.error("Error updating task:", err)
+                this.error = "Failed to update task"
             }
-            this.save()
+        },
+        async deleteTask(taskId) {
+            try {
+                await api.deleteTask(taskId)
+                this.tasks = this.tasks.filter(t => t.id !== taskId)
+            } catch (err) {
+                console.error("Error deleting task:", err)
+                this.error = "Failed to delete task"
+            }
+        },
+        async updateTaskStatus(taskId, status) {
+            try {
+                const task = this.tasks.find(t => t.id === taskId)
+                if (task) {
+                    const updated = { ...task, status }
+                    const res = await api.updateTask(taskId, updated)
+                    const index = this.tasks.findIndex(t => t.id === taskId)
+                    if (index !== -1) {
+                        const updatedTask = {
+                            ...res.data,
+                            status: res.data.status === 'Todo' ? 'To Do' : (res.data.status === 'Done' ? 'Completed' : res.data.status),
+                            isOverdue: res.data.dueDate && new Date(res.data.dueDate) < new Date() && res.data.status !== 'Completed'
+                        }
+                        this.tasks.splice(index, 1, updatedTask)
+                    }
+                }
+            } catch (err) {
+                console.error("Error updating status:", err)
+                this.error = "Failed to update status"
+            }
+        },
+        async updateProfile(userData) {
+            if (!this.user) return
+            try {
+                const res = await api.updateUserProfile(this.user.id, userData)
+                this.user = res.data
+                this.saveAuth()
+                return { success: true }
+            } catch (err) {
+                console.error("Error updating profile:", err)
+                return { success: false, message: "Failed to update profile" }
+            }
+        },
+        // Admin User Management
+        async fetchAllUsers() {
+            if (this.user?.role !== 'admin') return
+            this.isLoading = true
+            try {
+                const res = await api.getAllUsers()
+                this.users = res.data
+            } catch (err) {
+                console.error("Error fetching users:", err)
+                this.error = "Failed to fetch users"
+            } finally {
+                this.isLoading = false
+            }
+        },
+        async removeUser(userId) {
+            if (this.user?.role !== 'admin') return
+            try {
+                await api.deleteUser(userId)
+                this.users = this.users.filter(u => u.id !== userId)
+            } catch (err) {
+                console.error("Error deleting user:", err)
+                this.error = "Failed to delete user"
+            }
         },
         // Sharing Logic
         toggleShareModal(taskId = null) {
@@ -159,18 +209,20 @@ export const useTaskStore = defineStore('tasks', {
             this.isShareModalOpen = !this.isShareModalOpen
         },
         shareTask(userId, permission) {
+            // Note: Since backend model doesn't have sharedWith yet, 
+            // for the guide purpose we will just mock it or skip it in persistence.
             const task = this.tasks.find(t => t.id === this.activeTaskId)
             if (task) {
-                // Ensure unique sharing
+                if (!task.sharedWith) task.sharedWith = []
                 const existing = task.sharedWith.find(s => s.userId === userId)
                 if (existing) {
                     existing.permission = permission
                 } else {
                     task.sharedWith.push({ userId, permission })
                 }
+                // ideally call updateTask API here if backend supported it
             }
             this.isShareModalOpen = false
-            this.save()
         },
         // UI Helpers
         setEditingTask(task) {
@@ -183,9 +235,12 @@ export const useTaskStore = defineStore('tasks', {
             }
             this.isModalOpen = !this.isModalOpen
         },
-        clearCompleted() {
-            this.tasks = this.tasks.filter(t => t.status !== 'Completed')
-            this.save()
+        async clearCompleted() {
+            const completedIds = this.tasks.filter(t => t.status === 'Completed').map(t => t.id)
+            for (const id of completedIds) {
+                await this.deleteTask(id)
+            }
         }
     }
 })
+

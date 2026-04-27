@@ -37,6 +37,12 @@ const routes = [
         meta: { requiresAuth: true, layout: 'dashboard' }
     },
     {
+        path: '/users',
+        name: 'users',
+        component: () => import('../views/UsersView.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true, layout: 'dashboard' }
+    },
+    {
         path: '/profile',
         name: 'profile',
         component: () => import('../views/ProfileView.vue'),
@@ -62,8 +68,13 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
     const store = useTaskStore()
-    if (to.meta.requiresAuth && !store.user) {
+    const isAuthenticated = !!store.user
+    const isAdmin = store.user?.role === 'admin'
+
+    if (to.meta.requiresAuth && !isAuthenticated) {
         next('/login')
+    } else if (to.meta.requiresAdmin && !isAdmin) {
+        next('/dashboard')
     } else {
         next()
     }

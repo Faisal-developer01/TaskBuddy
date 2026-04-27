@@ -105,11 +105,15 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useTaskStore } from '../stores/taskStore'
 import TaskCard from '../components/TaskCard.vue'
 
 const store = useTaskStore()
+
+onMounted(() => {
+  store.fetchTasks()
+})
 
 const searchQuery = ref('')
 const selectedCategory = ref('All')

@@ -52,7 +52,7 @@
               <label class="flex-1 cursor-pointer group outline-none">
                 <input type="radio" v-model="form.role" value="member" class="sr-only" />
                 <div 
-                  class="p-4 text-center rounded-2xl border transition-all text-xs font-black uppercase tracking-widest"
+                  class="p-4 text-center rounded-2xl border transition-all text-[10px] font-black uppercase tracking-widest"
                   :class="form.role === 'member' ? 'bg-black text-white border-black shadow-lg' : 'bg-white text-gray-400 border-gray-100 hover:border-gray-200'"
                 >
                   Member
@@ -61,10 +61,19 @@
               <label class="flex-1 cursor-pointer group outline-none">
                 <input type="radio" v-model="form.role" value="manager" class="sr-only" />
                 <div 
-                  class="p-4 text-center rounded-2xl border transition-all text-xs font-black uppercase tracking-widest"
+                  class="p-4 text-center rounded-2xl border transition-all text-[10px] font-black uppercase tracking-widest"
                   :class="form.role === 'manager' ? 'bg-black text-white border-black shadow-lg' : 'bg-white text-gray-400 border-gray-100 hover:border-gray-200'"
                 >
                   Manager
+                </div>
+              </label>
+              <label class="flex-1 cursor-pointer group outline-none">
+                <input type="radio" v-model="form.role" value="admin" class="sr-only" />
+                <div 
+                  class="p-4 text-center rounded-2xl border transition-all text-[10px] font-black uppercase tracking-widest"
+                  :class="form.role === 'admin' ? 'bg-black text-white border-black shadow-lg' : 'bg-white text-gray-400 border-gray-100 hover:border-gray-200'"
+                >
+                  Admin
                 </div>
               </label>
             </div>
@@ -109,8 +118,8 @@ const form = reactive({
   role: 'member'
 })
 
-const handleRegister = () => {
-  const result = store.register({
+const handleRegister = async () => {
+  const result = await store.register({
     username: form.username,
     email: form.email,
     password: form.password,

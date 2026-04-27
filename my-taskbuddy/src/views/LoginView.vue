@@ -70,8 +70,8 @@ const form = reactive({
   password: ''
 })
 
-const handleLogin = () => {
-  const result = store.login(form.email, form.password)
+const handleLogin = async () => {
+  const result = await store.login(form.email, form.password)
   if (result.success) {
     router.push('/dashboard')
   } else {
