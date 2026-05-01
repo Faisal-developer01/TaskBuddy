@@ -10,7 +10,7 @@
 
     <Navbar v-if="!$route.meta.layout" />
     
-    <div :class="{ 'flex flex-row': $route.meta.layout === 'dashboard' }" class="max-w-[1920px] mx-auto relative">
+    <div :class="{ 'min-h-screen relative': $route.meta.layout === 'dashboard' }" class="max-w-[1920px] mx-auto">
       <!-- Mobile Menu Toggle -->
       <button 
         v-if="$route.meta.layout === 'dashboard'"
@@ -28,13 +28,13 @@
       <div 
         v-if="$route.meta.layout === 'dashboard' && !store.isSidebarCollapsed" 
         @click="store.isSidebarCollapsed = true"
-        class="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 lg:hidden"
+        class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[45] lg:hidden"
       ></div>
 
       <main 
         id="main-content"
         :class="{ 
-          'flex-1 min-h-screen bg-gray-50/30 w-full transition-all duration-300': $route.meta.layout === 'dashboard',
+          'min-h-screen bg-gray-50/30 w-full transition-all duration-300': $route.meta.layout === 'dashboard',
           'lg:pl-64': $route.meta.layout === 'dashboard' && !store.isSidebarCollapsed 
         }"
         tabindex="-1"
