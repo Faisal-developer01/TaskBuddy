@@ -62,8 +62,16 @@ import ShareTaskModal from './components/ShareTaskModal.vue'
 import Notification from './components/Notification.vue'
 import { Bars3Icon, XMarkIcon } from '@heroicons/vue/24/outline'
 import { useTaskStore } from './stores/taskStore'
+import { onMounted } from 'vue'
 
 const store = useTaskStore()
+
+onMounted(() => {
+  // Ensure sidebar starts collapsed on small screens
+  if (window.innerWidth <= 1024) {
+    store.isSidebarCollapsed = true
+  }
+})
 </script>
 
 <style>
