@@ -10,13 +10,33 @@
 
     <Navbar v-if="!$route.meta.layout" />
     
-    <div :class="{ 'flex': $route.meta.layout === 'dashboard' }" class="max-w-[1920px] mx-auto">
+    <div :class="{ 'flex flex-row': $route.meta.layout === 'dashboard' }" class="max-w-[1920px] mx-auto relative">
+      <!-- Mobile Menu Toggle -->
+      <button 
+        v-if="$route.meta.layout === 'dashboard'"
+        @click="store.isSidebarCollapsed = !store.isSidebarCollapsed"
+        class="fixed bottom-6 right-6 z-[100] p-4 bg-black text-white rounded-full shadow-2xl hover:scale-110 active:scale-95 transition-all lg:hidden"
+        :aria-label="store.isSidebarCollapsed ? 'Open menu' : 'Close menu'"
+      >
+        <component :is="store.isSidebarCollapsed ? Bars3Icon : XMarkIcon" class="w-6 h-6" />
+      </button>
+
       <!-- Sidebar for Dashboard layouts -->
       <Sidebar v-if="$route.meta.layout === 'dashboard'" />
       
+      <!-- Overlay for mobile when sidebar is open -->
+      <div 
+        v-if="$route.meta.layout === 'dashboard' && !store.isSidebarCollapsed" 
+        @click="store.isSidebarCollapsed = true"
+        class="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 lg:hidden"
+      ></div>
+
       <main 
         id="main-content"
-        :class="{ 'flex-1 min-h-screen bg-gray-50/30': $route.meta.layout === 'dashboard' }"
+        :class="{ 
+          'flex-1 min-h-screen bg-gray-50/30 w-full transition-all duration-300': $route.meta.layout === 'dashboard',
+          'lg:pl-64': $route.meta.layout === 'dashboard' && !store.isSidebarCollapsed 
+        }"
         tabindex="-1"
       >
         <router-view v-slot="{ Component }">
@@ -40,6 +60,10 @@ import Sidebar from './components/Sidebar.vue'
 import CreateTaskModal from './components/CreateTaskModal.vue'
 import ShareTaskModal from './components/ShareTaskModal.vue'
 import Notification from './components/Notification.vue'
+import { Bars3Icon, XMarkIcon } from '@heroicons/vue/24/outline'
+import { useTaskStore } from './stores/taskStore'
+
+const store = useTaskStore()
 </script>
 
 <style>

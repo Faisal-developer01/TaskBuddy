@@ -58,3 +58,78 @@
     animation: float 3s ease-in-out infinite;
   }
 }
+
+/* --- Responsive Design System --- */
+
+/* Mobile Devices (up to 768px) */
+@media (max-width: 768px) {
+  aside {
+    position: fixed !important;
+    height: 100vh !important;
+    z-index: 100 !important;
+    box-shadow: 20px 0 50px rgba(0,0,0,0.1) !important;
+  }
+
+  .sidebar-collapsed {
+    transform: translateX(-100%);
+    width: 260px !important; /* Keep width but hide via transform */
+    padding: 1.5rem !important;
+    border: none !important;
+  }
+  
+  .mobile-only {
+    display: block;
+  }
+  
+  .desktop-only {
+    display: none;
+  }
+
+  h1 { font-size: 2.25rem !important; }
+  .p-8 { padding: 1.25rem !important; }
+}
+
+/* Tablets (768px to 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
+  aside {
+    position: fixed !important;
+    height: 100vh !important;
+    z-index: 100 !important;
+  }
+
+  .sidebar-collapsed {
+    transform: translateX(-100%);
+  }
+
+  .p-8 { padding: 2rem !important; }
+}
+
+/* Desktop & Large Screens */
+@media (min-width: 1025px) {
+  .mobile-only {
+    display: none;
+  }
+  
+  .desktop-only {
+    display: block;
+  }
+}
+
+/* Custom Scrollbar for all devices */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #e5e7eb;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d1d5db;
+}

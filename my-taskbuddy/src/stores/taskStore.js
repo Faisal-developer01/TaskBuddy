@@ -19,7 +19,8 @@ export const useTaskStore = defineStore('tasks', {
             tasks: [],
             users: [], // List of all users for admin
             isLoading: false,
-            error: null
+            error: null,
+            isSidebarCollapsed: window.innerWidth <= 1024
         }
 
         if (saved) {

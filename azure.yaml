@@ -1,0 +1,22 @@
+name: taskbuddy
+metadata:
+  template: taskbuddy-custom@0.0.1-beta
+infra:
+  provider: bicep
+  path: infra
+services:
+  taskbuddy-api:
+    project: ./taskbuddy-api
+    language: java
+    host: appservice
+hooks:
+  postprovision:
+    shell: pwsh
+    run: |
+      Write-Host "Set MONGODB_URI and CORS_ALLOWED_ORIGINS on the provisioned Web App before deploying the API."
+      Write-Host "Set VITE_API_BASE_URL in the frontend deployment pipeline to the provisioned backend URL."
+  postdeploy:
+    shell: pwsh
+    run: |
+      Write-Host "Backend deployment completed."
+      Write-Host "Deploy the Vue frontend with .github/workflows/deploy-frontend-static-web-app.yml."

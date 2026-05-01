@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "value": "westeurope"
+    },
+    "namePrefix": {
+      "value": "taskbuddy"
+    },
+    "mongoDbUri": {
+      "value": "<set-this-value-during-deployment>"
+    },
+    "corsAllowedOrigins": {
+      "value": "https://<your-static-web-app-hostname>"
+    },
+    "staticWebAppSku": {
+      "value": "Free"
+    }
+  }
+}

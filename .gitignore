@@ -1,0 +1,12 @@
+my-taskbuddy/node_modules/
+my-taskbuddy/dist/
+taskbuddy-api/target/
+.env
+.env.*
+!.env.example
+my-taskbuddy/.env
+my-taskbuddy/.env.*
+!my-taskbuddy/.env.example
+!my-taskbuddy/.env.production.example
+.DS_Store
+Thumbs.db
